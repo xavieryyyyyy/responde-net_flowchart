@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Responde-Net v2.0 — Flowcharts</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --border:    #30363d;
+    --accent:    #e05c2a;
+    --accent2:   #f0892e;
+    --text:      #e6edf3;
+    --muted:     #8b949e;
+    --tag-bg:    #1f2937;
+    --node-proc: #1a3a5c;
+    --node-dec:  #5c3a1a;
+    --node-term: #1a4d2e;
+    --node-db:   #2e1a4d;
+    --node-io:   #4d2e1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Syne', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 3rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(224,92,42,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(224,92,42,0.15);
+    border: 1px solid rgba(224,92,42,0.4);
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 1rem;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .legend-title {
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    width: 100%;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.78rem; color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .legend-shape {
+    width: 36px; height: 22px;
+    border: 2px solid;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.5rem;
+  }
+  .ls-terminal  { border-color: #4ade80; border-radius: 50px; background: rgba(74,222,128,0.08); }
+  .ls-process   { border-color: #60a5fa; border-radius: 3px;  background: rgba(96,165,250,0.08); }
+  .ls-decision  {
+    border: none; background: transparent;
+    width: 30px; height: 22px; position: relative;
+  }
+  .ls-decision svg { width: 30px; height: 22px; }
+  .ls-database  { border-color: #c084fc; border-radius: 3px; background: rgba(192,132,252,0.08); font-size: 0.45rem; letter-spacing: -0.05em; }
+
+  /* ── NAV TABS ── */
+  .nav {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.95);
+    backdrop-filter: blur(10px);
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .nav-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── MAIN CONTENT ── */
+  main { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+
+  .chart-section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .chart-section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-num {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: rgba(224,92,42,0.2);
+    line-height: 1;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .section-title span { color: var(--accent); }
+
+  /* ── FLOWCHART CANVAS ── */
+  .flowchart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem;
+    overflow-x: auto;
+    min-height: 400px;
+    position: relative;
+  }
+
+  /* override mermaid dark theme colors */
+  .flowchart-wrap .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* shape key badge */
+  .shape-key {
+    display: flex; flex-wrap: wrap; gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+  .sk {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+  .sk-t { border-color: #4ade80; color: #4ade80; background: rgba(74,222,128,0.06); }
+  .sk-p { border-color: #60a5fa; color: #60a5fa; background: rgba(96,165,250,0.06); }
+  .sk-d { border-color: #fbbf24; color: #fbbf24; background: rgba(251,191,36,0.06); }
+  .sk-db{ border-color: #c084fc; color: #c084fc; background: rgba(192,132,252,0.06); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">SYSTEM DOCUMENTATION · v2.0</div>
+  <h1>Responde-Net <span>Flowcharts</span></h1>
+  <p>// disaster response management system · process flows</p>
+</header>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-title">NOTATION LEGEND</div>
+  <div class="legend-item">
+    <div class="legend-shape ls-terminal"></div>
+    Terminal (Start / End)
+  </div>
+  <div class="legend-item">
+    <div class="legend-shape ls-process"></div>
+    Process / Action
+  </div>
+  <div class="legend-item">
+    <div class="legend-shape ls-decision">
+      <svg viewBox="0 0 30 22"><polygon points="15,1 29,11 15,21 1,11" fill="rgba(251,191,36,0.1)" stroke="#fbbf24" stroke-width="1.5"/></svg>
+    </div>
+    Decision
+  </div>
+  <div class="legend-item">
+    <div class="legend-shape ls-database">DB</div>
+    Database Operation
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showChart(0, this)">01 · Auth &amp; Routing</button>
+  <button class="nav-btn" onclick="showChart(1, this)">02 · Registration</button>
+  <button class="nav-btn" onclick="showChart(2, this)">03 · Rescue Request</button>
+  <button class="nav-btn" onclick="showChart(3, this)">04 · River Monitoring</button>
+  <button class="nav-btn" onclick="showChart(4, this)">05 · Evacuation Center</button>
+  <button class="nav-btn" onclick="showChart(5, this)">06 · Reports &amp; Inventory</button>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════════════════
+       CHART 1 — System Auth & Routing
+  ═══════════════════════════════════════════════ -->
+  <div class="chart-section active" id="chart-0">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-title">System Auth <span>&amp; Routing</span></div>
+    </div>
+    <div class="shape-key">
+      <span class="sk sk-t">( ) Terminal</span>
+      <span class="sk sk-p">[ ] Process</span>
+      <span class="sk sk-d">{ } Decision</span>
+      <span class="sk sk-db">[( )] Database</span>
+    </div>
+    <div class="flowchart-wrap">
+      <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'clusterBkg': '#161b22', 'titleColor': '#e6edf3', 'nodeBorder': '#3b7dd8', 'mainBkg': '#1a3a5c', 'critBkgColor': '#5c1a1a', 'critBorderColor': '#e05c2a', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px', 'decisionBkg': '#3d2a00', 'decisionBorder': '#fbbf24' }}}%%
+flowchart TD
+    A([User Visits Responde-Net]) --> B[Browser checks<br/>Supabase Auth Session]
+    B --> C{Session Valid?}
+    C -- No --> D[Redirect to<br/>/login or /register]
+    D --> E([Login / Register Page])
+    C -- Yes --> F[(Fetch user_roles<br/>from Supabase DB)]
+    F --> G{User Role?}
+    G -- Citizen --> H[Check household status]
+    H --> I{HH Status?}
+    I -- approved --> J([Home Dashboard])
+    I -- pending_email --> K([Confirm Email Banner])
+    I -- pending_approval --> L([Waiting for Approval])
+    I -- rejected --> M([Registration Rejected])
+    G -- Barangay Admin --> N([Center Dashboard])
+    G -- CDRRMO Admin --> O([Admin Dashboard])
+
+    style A fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style E fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style J fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style K fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style L fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style M fill:#5c1a1a,stroke:#e05c2a,color:#e6edf3
+    style N fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style O fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style C fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style G fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style I fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style F fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style B fill:#1a3a5c,stroke:#60a5fa,color:#e6edf3
+    style D fill:#1a3a5c,stroke:#60a5fa,color:#e6edf3
+    style H fill:#1a3a5c,stroke:#60a5fa,color:#e6edf3
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       CHART 2 — Registration & Approval
+  ═══════════════════════════════════════════════ -->
+  <div class="chart-section" id="chart-1">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">Registration <span>&amp; Approval</span></div>
+    </div>
+    <div class="shape-key">
+      <span class="sk sk-t">( ) Terminal</span>
+      <span class="sk sk-p">[ ] Process</span>
+      <span class="sk sk-d">{ } Decision</span>
+      <span class="sk sk-db">[( )] Database</span>
+    </div>
+    <div class="flowchart-wrap">
+      <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px' }}}%%
+flowchart TD
+    A([Citizen visits /register]) --> B[Fill Registration Form<br/>Full name · Barangay · Address<br/>Email · Password]
+    B --> C[Add Household Members<br/>Name · Age · Relationship · Welfare flags]
+    C --> D[Upload Government-Issued ID Photo<br/>PhilSys · Voter ID · Driver License<br/>Passport · SSS or GSIS]
+    D --> E[Accept Privacy Policy]
+    E --> F[Submit Form]
+    F --> G{Validation<br/>Passed?}
+    G -- No --> H[Show inline field errors]
+    H --> F
+    G -- Yes --> I[Create Supabase Auth User]
+    I --> J{Email Already<br/>Registered?}
+    J -- Yes --> K([Error: Email in use])
+    J -- No --> L[(Upload ID to<br/>Storage bucket)]
+    L --> M{Upload<br/>Success?}
+    M -- No --> N([Show upload error])
+    M -- Yes --> O[(INSERT households<br/>status = pending_email)]
+    O --> P[(INSERT household_members)]
+    P --> Q[Send Supabase<br/>Confirmation Email]
+    Q --> R[Citizen clicks email link]
+    R --> S{Token Valid?<br/>Under 24 hours}
+    S -- Expired --> T[Resend Email<br/>60s cooldown]
+    T --> R
+    S -- Valid --> U[(UPDATE household<br/>status = pending_approval)]
+    U --> V[Barangay Admin reviews<br/>household and ID]
+    V --> W{Approve?}
+    W -- No --> X([status = rejected<br/>Citizen notified])
+    W -- Yes --> Y([status = approved<br/>Citizen can login])
+
+    style A fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style K fill:#5c1a1a,stroke:#e05c2a,color:#e6edf3
+    style N fill:#5c1a1a,stroke:#e05c2a,color:#e6edf3
+    style X fill:#5c1a1a,stroke:#e05c2a,color:#e6edf3
+    style Y fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style G fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style J fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style M fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style S fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style W fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style L fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style O fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style P fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style U fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       CHART 3 — Rescue Request Lifecycle
+  ═══════════════════════════════════════════════ -->
+  <div class="chart-section" id="chart-2">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">Rescue Request <span>Lifecycle</span></div>
+    </div>
+    <div class="shape-key">
+      <span class="sk sk-t">( ) Terminal</span>
+      <span class="sk sk-p">[ ] Process</span>
+      <span class="sk sk-d">{ } Decision</span>
+      <span class="sk sk-db">[( )] Database</span>
+    </div>
+    <div class="flowchart-wrap">
+      <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px' }}}%%
+flowchart TD
+    A([Citizen opens /rescue]) --> B[System checks for<br/>active rescue request]
+    B --> C{Active Request<br/>Exists?}
+    C -- Yes --> D[Show live status card<br/>read-only · real-time]
+    D --> E([Track existing<br/>request status])
+    C -- No --> F[Auto-fill form if logged in<br/>name · contact · barangay]
+    F --> G[Fill rescue form<br/>Emergency type · Address<br/>People count · Special needs]
+    G --> H[Optional: click<br/>Auto-detect GPS]
+    H --> I{GPS<br/>Granted?}
+    I -- Denied / Unavailable --> J[Enter location manually]
+    I -- Granted --> K[GPS coords saved to form]
+    J --> L[Submit Rescue Request]
+    K --> L
+    L --> M[(INSERT rescue_requests<br/>status = waiting_for_rescue)]
+    M --> N([Status: Waiting for Rescue])
+    N --> O[CDRRMO Admin sees request<br/>in /admin/rescue dashboard]
+    O --> P[CDRRMO dispatches team<br/>Optional: set ETA minutes]
+    P --> Q[(UPDATE status =<br/>rescue_team_dispatched)]
+    Q --> R([Status: Rescue Team Dispatched])
+    R --> S{Final Outcome?}
+    S -- Rescued --> T([status = rescued])
+    S -- Evacuated --> U([status = evacuated_to_center])
+    S -- False Alarm --> V([status = false_alarm])
+
+    style A fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style E fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style N fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style R fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style T fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style U fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style V fill:#5c1a1a,stroke:#e05c2a,color:#e6edf3
+    style C fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style I fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style S fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style M fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style Q fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       CHART 4 — River Monitoring & Alerts
+  ═══════════════════════════════════════════════ -->
+  <div class="chart-section" id="chart-3">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-title">River Monitoring <span>&amp; Alerts</span></div>
+    </div>
+    <div class="shape-key">
+      <span class="sk sk-t">( ) Terminal</span>
+      <span class="sk sk-p">[ ] Process</span>
+      <span class="sk sk-d">{ } Decision</span>
+      <span class="sk sk-db">[( )] Database</span>
+    </div>
+    <div class="flowchart-wrap">
+      <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px' }}}%%
+flowchart TD
+    A([CDRRMO opens /admin/rivers]) --> B[Select river and enter<br/>water level in cm]
+    B --> C[System computes status<br/>from thresholds<br/>Agus · Digkilaan · Mandulog<br/>Mimbalot · Tipanoy]
+    C --> D{Level Status?}
+    D -- Normal --> E([Status: Normal<br/>No alert needed])
+    D -- Rising --> F([Status: Rising<br/>Monitor closely])
+    D -- Warning / Critical --> G[System creates Alert record<br/>advisory / warning / critical level]
+    G --> H[(INSERT alerts<br/>barangay_id null = city-wide)]
+    H --> I[Supabase Realtime pushes alert<br/>to all connected clients]
+    I --> J[Citizens see Alert Banner<br/>on /home dashboard]
+    J --> K{Send SMS<br/>Broadcast?}
+    K -- No --> L([Alert published via app only])
+    K -- Yes --> M[HttpSMS Gateway sends SMS<br/>to registered numbers]
+    M --> N[(SMS delivery<br/>status logged)]
+    N --> O([Emergency Broadcast Complete])
+
+    style A fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style E fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style F fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style L fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style O fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style D fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style K fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style H fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style N fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       CHART 5 — Evacuation Center Operations
+  ═══════════════════════════════════════════════ -->
+  <div class="chart-section" id="chart-4">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-title">Evacuation Center <span>Operations</span></div>
+    </div>
+    <div class="shape-key">
+      <span class="sk sk-t">( ) Terminal</span>
+      <span class="sk sk-p">[ ] Process</span>
+      <span class="sk sk-d">{ } Decision</span>
+      <span class="sk sk-db">[( )] Database</span>
+    </div>
+    <div class="flowchart-wrap">
+      <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px' }}}%%
+flowchart TD
+    A([Barangay Admin opens<br/>/center dashboard]) --> B{Select Action?}
+
+    B -- Check In Household --> C([Action: Check In Household])
+    C --> D[Search or scan Household ID]
+    D --> E{Household<br/>Found?}
+    E -- No --> F[Suggest Walk-In registration]
+    E -- Yes --> G[(INSERT evacuee_logs<br/>check_in_time = NOW)]
+    G --> H[(INSERT evacuee_member_logs<br/>for each household member)]
+    H --> I[System recomputes<br/>current_occupancy]
+    I --> J([Check-In Confirmed])
+
+    B -- Walk-In Registration --> K([Action: Walk-In Registration])
+    K --> L[Barangay Admin fills<br/>walk-in form]
+    L --> M[System generates synthetic<br/>HH-WALKIN-XXXX ID]
+    M --> N[(INSERT household<br/>status = approved)]
+    N --> O([Walk-In Registered<br/>and Checked In])
+
+    B -- Check Out Household --> P([Action: Check Out Household])
+    P --> Q[Find active evacuee_log<br/>for household]
+    Q --> R[(UPDATE evacuee_logs<br/>check_out_time = NOW)]
+    R --> S[System recomputes<br/>current_occupancy]
+    S --> T[Decrement member records<br/>as checked out]
+    T --> U([Check-Out Confirmed])
+
+    style A fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style C fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style J fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style K fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style O fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style P fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style U fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style B fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style E fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style G fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style H fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style N fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style R fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       CHART 6 — Reports & Relief Inventory
+  ═══════════════════════════════════════════════ -->
+  <div class="chart-section" id="chart-5">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <div class="section-title">Reports <span>&amp; Relief Inventory</span></div>
+    </div>
+    <div class="shape-key">
+      <span class="sk sk-t">( ) Terminal</span>
+      <span class="sk sk-p">[ ] Process</span>
+      <span class="sk sk-d">{ } Decision</span>
+      <span class="sk sk-db">[( )] Database</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+
+      <!-- Sub: Incident Reports -->
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent2); margin-bottom:0.8rem; padding:0.4rem 0.8rem; background:rgba(224,92,42,0.1); border:1px solid rgba(224,92,42,0.3); border-radius:4px; display:inline-block;">
+          SUBFLOW A — Incident Reports
+        </div>
+        <div class="flowchart-wrap">
+          <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px' }}}%%
+flowchart TD
+    A([Citizen opens /report]) --> B[Fill incident report form<br/>Location · Severity<br/>Water level · Road status]
+    B --> C[Attach photo<br/>optional]
+    C --> D[Submit Report]
+    D --> E[(INSERT incident_reports<br/>barangay_id · user_id · severity)]
+    E --> F[CDRRMO Admin views reports<br/>in /admin/reports]
+    F --> G{Verify Report?}
+    G -- Flag / Dismiss --> H([Report archived<br/>or dismissed])
+    G -- Verified --> I([Report Verified<br/>and Logged])
+
+    style A fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style H fill:#5c1a1a,stroke:#e05c2a,color:#e6edf3
+    style I fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style G fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style E fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub: Relief Inventory -->
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent2); margin-bottom:0.8rem; padding:0.4rem 0.8rem; background:rgba(224,92,42,0.1); border:1px solid rgba(224,92,42,0.3); border-radius:4px; display:inline-block;">
+          SUBFLOW B — Relief Inventory
+        </div>
+        <div class="flowchart-wrap">
+          <div class="mermaid">
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a3a5c', 'primaryTextColor': '#e6edf3', 'primaryBorderColor': '#3b7dd8', 'lineColor': '#8b949e', 'secondaryColor': '#1f2937', 'tertiaryColor': '#161b22', 'edgeLabelBackground': '#1f2937', 'fontFamily': 'JetBrains Mono', 'fontSize': '13px' }}}%%
+flowchart TD
+    J([CDRRMO opens /admin/dispatch]) --> K[View relief inventory<br/>per evacuation center]
+    K --> L[Add or Update inventory item<br/>Item name · quantity · unit · category]
+    L --> M[(INSERT or UPDATE<br/>relief_inventories<br/>center_id · item_id · quantity)]
+    M --> N{Dispatch to<br/>another center?}
+    N -- No --> O([Inventory Updated])
+    N -- Yes --> P[Select destination center<br/>and quantity to transfer]
+    P --> Q[(UPDATE source center<br/>quantity minus dispatched)]
+    Q --> R[(UPDATE destination center<br/>quantity plus dispatched)]
+    R --> S([Dispatch Complete])
+
+    style J fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style O fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style S fill:#1a4d2e,stroke:#4ade80,color:#e6edf3
+    style N fill:#3d2a00,stroke:#fbbf24,color:#fbbf24
+    style M fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style Q fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+    style R fill:#2e1a4d,stroke:#c084fc,color:#e6edf3
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer style="padding:2rem; border-top:1px solid var(--border); text-align:center; font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); margin-top:3rem;">
+  Responde-Net v2.0 · System Process Documentation · 6 Flowcharts
+</footer>
+
+<script>
+  // Track which charts have already been rendered
+  const rendered = new Set();
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: {
+      curve: 'basis',
+      padding: 20,
+      nodeSpacing: 50,
+      rankSpacing: 60,
+      htmlLabels: true,
+    }
+  });
+
+  async function renderChart(idx) {
+    if (rendered.has(idx)) return;
+    rendered.add(idx);
+    const section = document.getElementById('chart-' + idx);
+    if (!section) return;
+    const nodes = section.querySelectorAll('.mermaid');
+    if (nodes.length === 0) return;
+    await mermaid.run({ nodes });
+  }
+
+  // Tab switching
+  async function showChart(idx, btn) {
+    document.querySelectorAll('.chart-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('chart-' + idx).classList.add('active');
+    btn.classList.add('active');
+    await renderChart(idx);
+  }
+
+  // Render the initially visible chart (chart-0) on page load
+  document.addEventListener('DOMContentLoaded', () => renderChart(0));
+</script>
+</body>
+</html>
